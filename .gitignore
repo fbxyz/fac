@@ -1,0 +1,10 @@
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/Carthageo_M1/
+
+Carthageo_M1/data/
+Carthageo_M1/sql/
+.ipynb_checkpoints/
+__pycache__/
