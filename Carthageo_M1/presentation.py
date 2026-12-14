@@ -1021,7 +1021,7 @@ def carte_mdd():
         fond_france(_europe, _europe, _regions, _bbox_metro, width=600, height=560)
         + mp.Situation(pts, column="lib", symbol=symb, z_index=50,
                        legend={"title": "Prélèvements", "columns_n": 2,
-                               "col_gap": -40})
+                               "col_gap": -70})
         + regions_dessus()
         + zoom_pc()
         + mp.Title("Les maisons du don en 2025", subtitle="Zoom : Paris et petite couronne")
