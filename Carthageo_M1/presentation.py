@@ -808,16 +808,19 @@ s.add_content([
             "9 833 salariés"], ORANGE),
     ], largeur="540px"),
     pile([
-        photo("accueil.jpg", "190px"),
+        photo("accueil.jpg", "150px"),
         rangee([chiffre("2,69 M", "dons en 2025", ROUGE),
-                chiffre("1,50 M", "donneurs", BLEU),
-                chiffre("3,4 %", "de la population en âge de donner", ORANGE)], gap=10),
+                chiffre("1,50 M", "donneurs", BLEU)], gap=10),
+        rangee([chiffre("3,4 %", "de la population en âge de donner", ORANGE),
+                chiffre("1 M", "de patients soignés par an", VERT)], gap=10),
     ], gap=10, largeur="540px"),
 ], columns=[6, 6])
 s.add_notes(markdown(
     "Source : rapport d'activité 2025 de l'EFS. 53 % des donneurs sont des femmes, "
     "près de 30 % ont moins de 30 ans. Le sang ne se fabrique pas : toute la chaîne "
-    "dépend de donneurs bénévoles qu'il faut recruter et fidéliser."))
+    "dépend de donneurs bénévoles qu'il faut recruter et fidéliser.\n\n"
+    "Le million de patients soignés chaque année est l'estimation donnée par l'EFS "
+    "(guide du donneur 2025), avec 10 000 dons nécessaires par jour."))
 slides.append(s)
 
 # --- Les trois dons
@@ -2420,8 +2423,8 @@ s.add_content([
         vcard("fa-solid fa-sliders", "Paramètres", [
             "Attrait du site : lits × heures d'ouverture × stationnement × montée en charge",
             "Frein β, calibré site par site sur les dons",
-            "Temps perçu réduit pour les navetteurs qui travaillent près du site",
-            "Parts de moins de 5 % ramenées à 0",
+            "Le trajet compte moins pour ceux qui travaillent dans la commune du site",
+            "Un site qui attire moins de 5 % des habitants d'un hexagone n'en reçoit aucun",
             "Taux de don de référence par région et densité"], ORANGE, d="48%"),
         fleche(),
         vcard("fa-solid fa-chart-column", "Résultats", [
@@ -2725,7 +2728,12 @@ slides.append(s)
 s = Slide()
 s.add_title("La géographie de la santé depuis 1995", icon="fas fa-timeline", **title_margin)
 s.add_content([
-    rangee([
+    citation_courte("La géographie de la santé est une mal-aimée de la géographie "
+                    "française […] mais elle est également une mal-aimée des spécialistes "
+                    "français de l'épidémiologie et de la santé publique",
+                    "Gérard Salem, 1995", "46%")
+    + '<div style="height:14px"></div>'
+    + rangee([
         vcard("fa-solid fa-landmark", "Des politiques territorialisées", [
             "1997 : premier appel à projets « santé et territoires » du ministère",
             "2003 : les territoires de santé",
@@ -2799,8 +2807,14 @@ s = Slide(center=True)
 s.add_content([
     f'<blockquote style="font-size:90%;width:1100px;">La géographie, ça sert, d\'abord, '
     f'à faire la guerre</blockquote>'
-    f'<blockquote class="fragment" style="font-size:90%;width:1100px;">La géographie, '
+    f'<div class="fragment">'
+    f'<blockquote style="font-size:90%;width:1100px;">La géographie, '
     f'ça sauve aussi des <b style="color:{ROUGE}">vies</b></blockquote>'
+    f'<div style="display:flex;gap:24px;justify-content:center;margin-top:18px;">'
+    + "".join(f'<img src="{encode_image_to_data_uri(img(os.path.join("ra2025", f)))}" '
+              f'style="width:520px;height:340px;object-fit:cover;border-radius:8px;margin:0;">'
+              for f in ["don_sang.jpg", "soins.jpg"])
+    + '</div></div>'
 ], columns=[12])
 slides.append(s)
 
