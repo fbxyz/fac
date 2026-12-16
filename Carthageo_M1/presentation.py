@@ -823,16 +823,12 @@ s.add_content([
             "La partie liquide du sang (55 % de son volume). Il transporte les protéines, "
             "les anticorps et les facteurs de coagulation.", PLASMA) + puces([
             "Congelé, conservé un an",
-            "Transfusion et médicaments dérivés (immunoglobulines, albumine)",
-            "Aussi par aphérèse, de 18 à 65 ans, jusqu'à 24 dons par an "
-            "(454 000 dons en 2025)"], PLASMA), PLASMA, d="42%"),
+            "Transfusion et médicaments dérivés (immunoglobulines, albumine)"], PLASMA), PLASMA, d="42%"),
         vcard("fa-solid fa-circle-dot", "Plaquettes", role(
             "De petits fragments de cellules qui s'agglutinent sur une plaie pour arrêter "
             "le saignement.", BLEU) + puces([
             "Conservées 7 jours",
-            "Leucémies, chimiothérapies, greffes de moelle",
-            "Aussi par aphérèse, de 18 à 65 ans, jusqu'à 12 dons par an "
-            "(80 500 dons en 2025)"], BLEU), BLEU, d="42%"),
+            "Leucémies, chimiothérapies, greffes de moelle"], BLEU), BLEU, d="42%"),
     ], gap=18)
 ], columns=[12])
 s.add_notes(markdown(
@@ -857,11 +853,10 @@ s.add_content([
     rangee([
         vcard("fa-solid fa-boxes-stacked", "En quantité", [
             "Assez de poches chaque jour",
-            "Creux en janvier (grippe) et en juin (canicule)",
+            "Creux en janvier et en juin",
             "Aucun appel d'urgence en 2025"], ROUGE, d="50%"),
         vcard("fa-solid fa-dna", "En qualité", [
             "Le bon groupe, le bon phénotype",
-            "O- et B- en limite d'alerte en janvier et septembre",
             "Groupes rares : recruter des donneurs de toutes origines"], BLEU, d="50%"),
         vcard("fa-solid fa-flask", "Plasma", [
             "Autosuffisance non atteinte",
