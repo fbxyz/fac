@@ -186,9 +186,11 @@ body.reveal-viewport {
   transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease, visibility 0s linear 0.25s;
 }
 
+/* !important: Bootstrap's .visible utility sets visibility: visible !important,
+   which would keep the fragments of hidden slides on screen */
 .reveal .fragment.visible {
   opacity: 1;
-  visibility: inherit;
+  visibility: inherit !important;
   transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease, visibility 0s;
 }
 
@@ -211,12 +213,12 @@ body.reveal-viewport {
   visibility: inherit;
 }
 
-.reveal .fragment.fade-out.visible { opacity: 0; visibility: hidden; }
+.reveal .fragment.fade-out.visible { opacity: 0; visibility: hidden !important; }
 .reveal .fragment.semi-fade-out.visible { opacity: 0.5; }
 .reveal .fragment.grow.visible { transform: scale(1.3); }
 .reveal .fragment.shrink.visible { transform: scale(0.7); }
 .reveal .fragment.strike.visible { text-decoration: line-through; }
-.reveal .fragment.current-visible.visible:not(.current-fragment) { opacity: 0; visibility: hidden; }
+.reveal .fragment.current-visible.visible:not(.current-fragment) { opacity: 0; visibility: hidden !important; }
 .reveal .fragment.highlight-red.visible,
 .reveal .fragment.highlight-current-red.current-fragment { color: #ff2c2d; }
 .reveal .fragment.highlight-green.visible,
@@ -380,7 +382,6 @@ body.reveal-viewport {
   position: fixed;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
   gap: 12px;
   padding: 12px;
   box-sizing: border-box;
@@ -389,7 +390,31 @@ body.reveal-viewport {
   font-family: Helvetica, Arial, sans-serif;
   font-size: 18px;
   z-index: 100;
+  --rs-sp-notes-size: 18px;
 }
+
+/* default: large current slide, next slide, timer and notes on the side */
+.rs-speaker.rs-sp-layout-default {
+  grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "current upnext" "current info" "current notes";
+}
+
+/* notes: small slides on the left, notes over most of the window */
+.rs-speaker.rs-sp-layout-notes {
+  grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-areas: "info info" "current notes" "upnext notes";
+  --rs-sp-notes-size: 28px;
+}
+
+.rs-sp-current { grid-area: current; min-height: 0; }
+.rs-sp-upnext { grid-area: upnext; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rs-sp-info { grid-area: info; }
+.rs-sp-notes { grid-area: notes; }
+
+.rs-sp-layout-notes .rs-sp-current { aspect-ratio: var(--rs-sp-ratio, 16 / 9); }
+.rs-sp-layout-notes .rs-sp-upnext { align-self: start; }
 
 .rs-speaker iframe {
   width: 100%;
@@ -398,20 +423,11 @@ body.reveal-viewport {
   background: #000;
 }
 
-.rs-sp-current { min-height: 0; }
-
-.rs-sp-side {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-
 .rs-sp-label { font-size: 13px; text-transform: uppercase; opacity: 0.6; }
 
 .rs-sp-next {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--rs-sp-ratio, 16 / 9);
   flex: none;
 }
 
@@ -429,18 +445,38 @@ body.reveal-viewport {
 
 .rs-sp-info {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
   font-size: 26px;
   font-variant-numeric: tabular-nums;
 }
 
+.rs-sp-info > span:not(:last-child) { flex: 1; }
+
 .rs-sp-timer { cursor: pointer; color: #9fd36b; }
 
+.rs-sp-tools { display: flex; gap: 4px; }
+
+.rs-sp-tools button {
+  min-width: 36px;
+  padding: 2px 8px;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #2a2a2a;
+  color: #eee;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.rs-sp-tools button:hover { background: #3a3a3a; }
+
 .rs-sp-notes {
-  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 12px 16px;
   background: #2a2a2a;
+  font-size: calc(var(--rs-sp-notes-size) * var(--rs-sp-zoom, 1));
   line-height: 1.45;
 }
 
@@ -873,7 +909,7 @@ html.rs-print body {
   Epidemiologie, sante publique, geographie de la sante
  </h3>
 </div>
-</div></div><div class='row'><div class='col-md-12'><div ><div style="display:flex;gap:14px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #ff5a67;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-virus" style="color:#ff5a67;font-size:110%;"></i></div><div style="color:#ff5a67;font-weight:bold;font-size:62%;line-height:1.15;">Epidémiologie</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><ul class="puces" style="--puce:#ff5a67;"><li>Fréquence des problèmes de santé dans une population (prévalence, incidence)</li><li>Recherche de leurs facteurs, mesurée par un risque relatif ou un odds-ratio</li><li>Cohorte, étude cas-témoins, essai randomisé</li><li>Neutraliser les facteurs de confusion par l'ajustement</li><li>Exemple : la chaleur est un facteur de malaise au don, 14 % de malaises en plus au-delà de 31&nbsp;°C, à département et semaine égaux</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #eaab00;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-people-group" style="color:#eaab00;font-size:110%;"></i></div><div style="color:#eaab00;font-weight:bold;font-size:62%;line-height:1.15;">Santé publique</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><ul class="puces" style="--puce:#eaab00;"><li>Prévention, dépistage et offre de soins à l'échelle d'une population</li><li>Etendre un résultat d'échantillon à la population (inférence)</li><li>Dépistage jugé sur sa sensibilité, sa spécificité et ses valeurs prédictives</li><li>Exemple : la qualification biologique du don (VIH, hépatites)</li><li>Evaluer l'effet d'une mesure sur la population</li><li>Exemple : en vigilance orange, les mesures prises en collecte réduisent les malaises de 12&nbsp;%</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #49bdcf;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-map-location-dot" style="color:#49bdcf;font-size:110%;"></i></div><div style="color:#49bdcf;font-weight:bold;font-size:62%;line-height:1.15;">Géographie de la santé</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><ul class="puces" style="--puce:#49bdcf;"><li>Répartition de la santé, de l'offre et des besoins</li><li>Accès aux soins</li><li>Inégalités territoriales</li><li>Exemple : la générosité baisse quand le site de don s'éloigne</li></ul></div></div></div></div></div></div><aside class="notes"><p>L'épidémiologie décrit la fréquence d'un problème de santé (prévalence à un instant, incidence sur une période) puis en cherche les facteurs. Le risque relatif compare la fréquence chez les exposés et les non exposés. Dans une étude cas-témoins, le nombre de malades est fixé par l'enquêteur et le risque relatif n'est plus calculable ; l'odds-ratio l'est toujours et en est proche pour une maladie rare. Le facteur de confusion est la notion centrale de la discipline (en science des données, ce serait plutôt le surajustement). Par exemple, l'effet de la chaleur sur les malaises est estimé à département et semaine égaux.</p>
+</div></div><div class='row'><div class='col-md-12'><div ><div style="display:flex;gap:14px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #ff5a67;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-virus" style="color:#ff5a67;font-size:110%;"></i></div><div style="color:#ff5a67;font-weight:bold;font-size:62%;line-height:1.15;">Epidémiologie</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><div style="border-left:3px solid #ff5a67;padding:2px 0 2px 9px;margin:0 0 8px;font-style:italic;line-height:1.3;">L'étude de la fréquence des problèmes de santé dans les populations et de leurs facteurs.</div><ul class="puces" style="--puce:#ff5a67;"><li>Fréquence des problèmes de santé dans une population (prévalence, incidence)</li><li>Recherche de leurs facteurs, mesurée par un risque relatif ou un odds-ratio</li><li>Cohorte, étude cas-témoins, essai randomisé</li><li>Neutraliser les facteurs de confusion par l'ajustement</li><li>Exemple : la chaleur est un facteur de malaise au don, 14 % de malaises en plus au-delà de 31&nbsp;°C, à département et semaine égaux</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #eaab00;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-people-group" style="color:#eaab00;font-size:110%;"></i></div><div style="color:#eaab00;font-weight:bold;font-size:62%;line-height:1.15;">Santé publique</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><div style="border-left:3px solid #eaab00;padding:2px 0 2px 9px;margin:0 0 8px;font-style:italic;line-height:1.3;">Les actions collectives qui protègent et améliorent la santé d'une population.</div><ul class="puces" style="--puce:#eaab00;"><li>Prévention, dépistage et offre de soins à l'échelle d'une population</li><li>Etendre un résultat d'échantillon à la population (inférence)</li><li>Dépistage jugé sur sa sensibilité, sa spécificité et ses valeurs prédictives</li><li>Exemple : la qualification biologique du don (VIH, hépatites)</li><li>Evaluer l'effet d'une mesure sur la population</li><li>Exemple : en vigilance orange, les mesures prises en collecte réduisent les malaises de 12&nbsp;%</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:14px 16px;box-shadow:none;flex:1;border-top:4px solid #49bdcf;text-align:left;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><div style="width:42px;height:42px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fa-solid fa-map-location-dot" style="color:#49bdcf;font-size:110%;"></i></div><div style="color:#49bdcf;font-weight:bold;font-size:62%;line-height:1.15;">Géographie de la santé</div></div><div style="color:#e8eef7;font-size:46%;line-height:1.4;"><div style="border-left:3px solid #49bdcf;padding:2px 0 2px 9px;margin:0 0 8px;font-style:italic;line-height:1.3;">L'étude de la répartition de la santé et des soins dans l'espace, en lien avec les milieux et les sociétés.</div><ul class="puces" style="--puce:#49bdcf;"><li>Répartition de la santé, de l'offre et des besoins</li><li>Accès aux soins</li><li>Inégalités territoriales</li><li>Exemple : la générosité baisse quand le site de don s'éloigne</li></ul></div></div></div></div></div></div><aside class="notes"><p>L'épidémiologie décrit la fréquence d'un problème de santé (prévalence à un instant, incidence sur une période) puis en cherche les facteurs. Le risque relatif compare la fréquence chez les exposés et les non exposés. Dans une étude cas-témoins, le nombre de malades est fixé par l'enquêteur et le risque relatif n'est plus calculable ; l'odds-ratio l'est toujours et en est proche pour une maladie rare. Le facteur de confusion est la notion centrale de la discipline (en science des données, ce serait plutôt le surajustement). Par exemple, l'effet de la chaleur sur les malaises est estimé à département et semaine égaux.</p>
 <p>La santé publique agit sur une population. Un résultat observé sur un échantillon n'a d'intérêt pour elle que s'il peut être étendu à la population, d'où les tests et les intervalles de confiance. Pour un dépistage, la sensibilité et la spécificité décrivent le test ; les valeurs prédictives dépendent en plus de la prévalence. Pour le VIH, la sensibilité doit être très élevée, quitte à confirmer chaque positif par un second test plus lourd. C'est la logique de la qualification biologique des dons.</p>
 <p>L'étude sur la chaleur relève des deux disciplines. Mesurer l'effet de la chaleur sur les malaises, c'est de l'épidémiologie. Mesurer ce que changent les mesures prises en vigilance orange, c'est de la santé publique.</p>
 <p>Source : Falissard B, Gillibert A. Comprendre et utiliser les statistiques en médecine.</p></aside>
@@ -890,7 +926,8 @@ html.rs-print body {
   Problematique
  </h3>
 </div>
-</div></div><div class='row'><div class='col-md-12'><div ><div style="font-size:72%;color:#ffffff;font-weight:bold;margin:0 0 26px;line-height:1.25;text-align:left;">Que peut apporter la géographie à un opérateur de santé publique comme l'EFS ?</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Le contexte</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Decrire les territoires</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Expliquer et agir</div></div><div style="position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 12px;"><div style="position:absolute;top:50%;left:8%;right:8%;height:3px;background:#b9c7db;opacity:0.3;"></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">01</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">02</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#c98f00;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">03</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">04</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">05</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#2d8f12;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">06</div></div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-droplet" style="margin-right:6px;"></i>L'EFS</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Missions</li><li>Produits sanguins</li><li>Lieux de collecte</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-server" style="margin-right:6px;"></i>La géomatique</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Données</li><li>Outils</li><li>Architecture</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #eaab00;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#eaab00;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-hand-holding-droplet" style="margin-right:6px;"></i>La générosité</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#eaab00;"><li>Indices de générosité</li><li>Par département et par hexagone</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-people-roof" style="margin-right:6px;"></i>La défaveur sociale</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Un indice de défaveur</li><li>Au carreau de 200 mètres</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-virus" style="margin-right:6px;"></i>L'épidémiologie</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Retour au don</li><li>Chaleur et malaises</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #7bd35c;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#7bd35c;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-magnet" style="margin-right:6px;"></i>L'implantation des maisons du don</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#7bd35c;"><li>Géoscoring</li><li>MDD-O-Matic</li><li>Modèle de Huff</li></ul></div></div></div></div></div></div><aside class="notes"><p>L'EFS doit garantir l'autosuffisance en produits sanguins. La géographie intervient à plusieurs niveaux : savoir où vivent les donneurs, où collecter, où ouvrir un site, mesurer les inégalités de don entre territoires.</p>
+</div></div><div class='row'><div class='col-md-12'><div ><div style="font-size:60%;color:#ffffff;font-weight:bold;margin:0 0 12px;line-height:1.25;text-align:left;">Le don est bénévole et les donneurs sont inégalement répartis. Comment l'EFS peut-il organiser sa collecte dans l'espace pour garantir l'autosuffisance ?</div><div style="display:flex;gap:28px;font-size:48%;color:#e8eef7;margin:0 0 18px;text-align:left;"><div><b style="color:#ffffff;">1.</b> Où donne-t-on et qui donne ?</div><div><b style="color:#ffffff;">2.</b> Les écarts tiennent-ils aux populations ou aux lieux ?</div><div><b style="color:#ffffff;">3.</b> Sur quoi l'EFS peut-il agir ?</div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Le contexte</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Decrire les territoires</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Expliquer et agir</div></div><div style="position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 12px;"><div style="position:absolute;top:50%;left:8%;right:8%;height:3px;background:#b9c7db;opacity:0.3;"></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">01</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">02</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#c98f00;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">03</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">04</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">05</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#2d8f12;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">06</div></div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-droplet" style="margin-right:6px;"></i>L'EFS</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Missions</li><li>Produits sanguins</li><li>Lieux de collecte</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-server" style="margin-right:6px;"></i>La géomatique</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Données</li><li>Outils</li><li>Architecture</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #eaab00;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#eaab00;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-hand-holding-droplet" style="margin-right:6px;"></i>La générosité</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#eaab00;"><li>Indices de générosité</li><li>Par département et par hexagone</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-people-roof" style="margin-right:6px;"></i>La défaveur sociale</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Un indice de défaveur</li><li>Au carreau de 200 mètres</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-virus" style="margin-right:6px;"></i>L'épidémiologie</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Retour au don</li><li>Chaleur et malaises</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #7bd35c;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#7bd35c;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-magnet" style="margin-right:6px;"></i>L'implantation des maisons du don</div><div style="color:#e8eef7;font-size:46%;line-height:1.35;"><ul class="puces" style="--puce:#7bd35c;"><li>Géoscoring</li><li>MDD-O-Matic</li><li>Modèle de Huff</li></ul></div></div></div></div></div></div><aside class="notes"><p>L'EFS doit garantir l'autosuffisance en produits sanguins. Le don est bénévole : l'EFS ne choisit pas qui donne. Il agit seulement sur l'offre de collecte, c'est-à-dire où et quand on peut donner.</p>
+<p>Trois questions suivent. Où donne-t-on et qui donne : les indices de générosité. Les écarts tiennent-ils aux populations ou aux lieux : c'est la distinction entre effet de composition et effet de contexte. L'ajustement sur l'âge retire un effet de composition ; la défaveur sociale et la distance au site relèvent du contexte. Sur quoi l'EFS peut-il agir : il ne change pas les populations, seulement l'accès au don. Ouvrir un site, c'est choisir entre le lieu où la collecte rapporte le plus et celui où l'accès est le plus faible.</p>
 <p>La séance suit trois temps. D'abord le contexte : l'EFS et ses outils. Puis décrire les territoires : la générosité et la défaveur. Enfin expliquer et agir : l'épidémiologie, puis l'implantation des maisons du don. On reprend la même frise à la fin, avec ce qu'il faut retenir de chaque partie.</p></aside>
         </div>
     </section>
@@ -1817,7 +1854,7 @@ html.rs-print body {
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-7 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-2bc7f38b-764a-459e-a003-70e95f34b649' style='width:100%; height:470px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-9e391c9a-217a-4c29-b01e-eea137ff7480' style='width:100%; height:470px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -1838,14 +1875,14 @@ html.rs-print body {
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-2bc7f38b-764a-459e-a003-70e95f34b649', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-9e391c9a-217a-4c29-b01e-eea137ff7480', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-2bc7f38b-764a-459e-a003-70e95f34b649').innerHTML =
+                        document.getElementById('plotly-chart-9e391c9a-217a-4c29-b01e-eea137ff7480').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-2bc7f38b-764a-459e-a003-70e95f34b649').innerHTML =
+                    document.getElementById('plotly-chart-9e391c9a-217a-4c29-b01e-eea137ff7480').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -10096,7 +10133,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-8 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-1b30b2e1-3ebb-4bdd-bc05-1b5093d94540' style='width:100%; height:440px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-c719326b-4590-4d1a-b011-38808ea997f9' style='width:100%; height:440px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -10117,14 +10154,14 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-1b30b2e1-3ebb-4bdd-bc05-1b5093d94540', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-c719326b-4590-4d1a-b011-38808ea997f9', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-1b30b2e1-3ebb-4bdd-bc05-1b5093d94540').innerHTML =
+                        document.getElementById('plotly-chart-c719326b-4590-4d1a-b011-38808ea997f9').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-1b30b2e1-3ebb-4bdd-bc05-1b5093d94540').innerHTML =
+                    document.getElementById('plotly-chart-c719326b-4590-4d1a-b011-38808ea997f9').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -10151,7 +10188,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-9 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-1e765f76-d6cf-40df-889d-04e8c0964a44' style='width:100%; height:470px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-c4d57427-1009-4e90-8ab4-5a90c7144bf3' style='width:100%; height:470px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -10172,14 +10209,14 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-1e765f76-d6cf-40df-889d-04e8c0964a44', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-c4d57427-1009-4e90-8ab4-5a90c7144bf3', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-1e765f76-d6cf-40df-889d-04e8c0964a44').innerHTML =
+                        document.getElementById('plotly-chart-c4d57427-1009-4e90-8ab4-5a90c7144bf3').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-1e765f76-d6cf-40df-889d-04e8c0964a44').innerHTML =
+                    document.getElementById('plotly-chart-c4d57427-1009-4e90-8ab4-5a90c7144bf3').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -10202,7 +10239,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-9 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-1539c364-6340-4abf-b8b2-c6b4795c5c62' style='width:100%; height:520px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-4dbd750d-4d7d-4742-8357-b2a50432792f' style='width:100%; height:520px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -10223,14 +10260,14 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-1539c364-6340-4abf-b8b2-c6b4795c5c62', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-4dbd750d-4d7d-4742-8357-b2a50432792f', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-1539c364-6340-4abf-b8b2-c6b4795c5c62').innerHTML =
+                        document.getElementById('plotly-chart-4dbd750d-4d7d-4742-8357-b2a50432792f').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-1539c364-6340-4abf-b8b2-c6b4795c5c62').innerHTML =
+                    document.getElementById('plotly-chart-4dbd750d-4d7d-4742-8357-b2a50432792f').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -10385,7 +10422,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-8 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-9df6b4d3-2754-4c28-b358-1e850ff40a5c' style='width:100%; height:480px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-3a8645c2-37b3-4cca-a40e-b6d0e88d6445' style='width:100%; height:480px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -10406,14 +10443,14 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-9df6b4d3-2754-4c28-b358-1e850ff40a5c', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-3a8645c2-37b3-4cca-a40e-b6d0e88d6445', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-9df6b4d3-2754-4c28-b358-1e850ff40a5c').innerHTML =
+                        document.getElementById('plotly-chart-3a8645c2-37b3-4cca-a40e-b6d0e88d6445').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-9df6b4d3-2754-4c28-b358-1e850ff40a5c').innerHTML =
+                    document.getElementById('plotly-chart-3a8645c2-37b3-4cca-a40e-b6d0e88d6445').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -10463,7 +10500,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
  </h3>
 </div>
 </div></div><div class='row'><div class='col-md-7 stretch' >
-        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-f3975eeb-035c-451f-8f78-d33d3830e654' style='width:100%; height:470px;'></div>
+        <div class='d-flex justify-content-center mx-auto img-fluid' id='plotly-chart-25691777-ee1f-4334-ab70-7463721c12a8' style='width:100%; height:470px;'></div>
         <script type="text/javascript">
             (function() {
                 try {
@@ -10484,14 +10521,14 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
                         figure.layout.autosize = true;
                         if (window.respysiveTheme) window.respysiveTheme.plotly(figure);
 
-                        Plotly.newPlot('plotly-chart-f3975eeb-035c-451f-8f78-d33d3830e654', figure.data, figure.layout, config);
+                        Plotly.newPlot('plotly-chart-25691777-ee1f-4334-ab70-7463721c12a8', figure.data, figure.layout, config);
                     } else {
-                        document.getElementById('plotly-chart-f3975eeb-035c-451f-8f78-d33d3830e654').innerHTML =
+                        document.getElementById('plotly-chart-25691777-ee1f-4334-ab70-7463721c12a8').innerHTML =
                             '<p style="color:red;">Error: Plotly.js is not loaded</p>';
                     }
                 } catch(error) {
                     console.error('Error rendering Plotly chart:', error);
-                    document.getElementById('plotly-chart-f3975eeb-035c-451f-8f78-d33d3830e654').innerHTML =
+                    document.getElementById('plotly-chart-25691777-ee1f-4334-ab70-7463721c12a8').innerHTML =
                         '<p style="color:red;">Error rendering chart</p>';
                 }
             })();
@@ -14570,7 +14607,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
   Messages a retenir
  </h3>
 </div>
-</div></div><div class='row'><div class='col-md-12'><div ><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Le contexte</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Decrire les territoires</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Expliquer et agir</div></div><div style="position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 12px;"><div style="position:absolute;top:50%;left:8%;right:8%;height:3px;background:#b9c7db;opacity:0.3;"></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">01</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">02</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#c98f00;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">03</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">04</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">05</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#2d8f12;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">06</div></div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-droplet" style="margin-right:6px;"></i>L'EFS</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Des produits en quantité, du bon groupe, chaque jour</li><li>Le sang ne se fabrique pas et se conserve peu</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-server" style="margin-right:6px;"></i>La géomatique</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Les dons géocodés, croisés avec la population et les temps de trajet</li><li>Un serveur qui alimente les tableaux de bord</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #eaab00;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#eaab00;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-hand-holding-droplet" style="margin-right:6px;"></i>La générosité</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#eaab00;"><li>Le sang total est fort dans le rural de l'ouest et du centre</li><li>Le plasma se donne autour des maisons du don</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-people-roof" style="margin-right:6px;"></i>La défaveur sociale</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Le quintile le plus défavorisé compte 43&nbsp;% de donneurs en moins</li><li>La commune efface les trois quarts des écarts</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-virus" style="margin-right:6px;"></i>L'épidémiologie</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Après un premier plasma, 40&nbsp;% des nouveaux donneurs ne reviennent pas en Ile-de-France, 27&nbsp;% en France</li><li>Plus de malaises au-delà de 31&nbsp;°C</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #7bd35c;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#7bd35c;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-magnet" style="margin-right:6px;"></i>L'implantation des maisons du don</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#7bd35c;"><li>La générosité plasma est 1,4 fois plus forte à moins de 15 minutes</li><li>Le modèle de Huff répartit les donneurs entre les sites selon leur attrait et le temps de trajet</li></ul></div></div></div></div></div></div><aside class="notes"><p>Je reprends la question du début : Que peut apporter la géographie à un opérateur de santé publique comme l'EFS ? La distance n'est pas qu'une variable statistique, c'est un objet géographique qui porte les interactions. « Tout interagit avec tout, mais deux objets proches ont plus de chances de le faire que deux objets éloignés » (Tobler).</p></aside>
+</div></div><div class='row'><div class='col-md-12'><div ><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;"><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Le contexte</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Decrire les territoires</div><div style="grid-column:span 2;color:#b9c7db;font-size:46%;font-weight:bold;text-transform:uppercase;letter-spacing:0.05em;padding-bottom:6px;border-bottom:3px solid rgba(255,255,255,0.15);margin:0 6px;">Expliquer et agir</div></div><div style="position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:14px 0 12px;"><div style="position:absolute;top:50%;left:8%;right:8%;height:3px;background:#b9c7db;opacity:0.3;"></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">01</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">02</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#c98f00;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">03</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#e30015;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">04</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#1d5fb3;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">05</div></div><div style="position:relative;display:flex;justify-content:center;"><div style="width:46px;height:46px;border-radius:50%;background:#2d8f12;color:#fff;font-size:52%;font-weight:bold;line-height:46px;text-align:center;">06</div></div></div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:stretch;"><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-droplet" style="margin-right:6px;"></i>L'EFS</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Des produits en quantité, du bon groupe, chaque jour</li><li>Le sang ne se fabrique pas et se conserve peu</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-server" style="margin-right:6px;"></i>La géomatique</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Les dons géocodés, croisés avec la population et les temps de trajet</li><li>Un serveur qui alimente les tableaux de bord</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #eaab00;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#eaab00;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-hand-holding-droplet" style="margin-right:6px;"></i>La générosité</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#eaab00;"><li>Le sang total est fort dans le rural de l'ouest et du centre</li><li>Le plasma se donne autour des maisons du don</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #ff5a67;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#ff5a67;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-people-roof" style="margin-right:6px;"></i>La défaveur sociale</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#ff5a67;"><li>Le quintile le plus défavorisé compte 43&nbsp;% de donneurs en moins</li><li>La commune efface les trois quarts des écarts</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #49bdcf;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#49bdcf;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-virus" style="margin-right:6px;"></i>L'épidémiologie</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#49bdcf;"><li>Après un premier plasma, 40&nbsp;% des nouveaux donneurs ne reviennent pas en Ile-de-France, 27&nbsp;% en France</li><li>Plus de malaises au-delà de 31&nbsp;°C</li></ul></div></div><div style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-top:5px solid #7bd35c;border-radius:8px;padding:10px 12px;box-shadow:none;text-align:left;box-sizing:border-box;"><div style="color:#7bd35c;font-size:54%;font-weight:bold;line-height:1.2;margin-bottom:8px;"><i class="fa-solid fa-magnet" style="margin-right:6px;"></i>L'implantation des maisons du don</div><div style="color:#e8eef7;font-size:42%;line-height:1.35;"><ul class="puces" style="--puce:#7bd35c;"><li>La générosité plasma est 1,4 fois plus forte à moins de 15 minutes</li><li>Le modèle de Huff répartit les donneurs entre les sites selon leur attrait et le temps de trajet</li></ul></div></div></div></div></div></div><aside class="notes"><p>Je reprends la question du début : Le don est bénévole et les donneurs sont inégalement répartis. Comment l'EFS peut-il organiser sa collecte dans l'espace pour garantir l'autosuffisance ? La distance n'est pas qu'une variable statistique, c'est un objet géographique qui porte les interactions. « Tout interagit avec tout, mais deux objets proches ont plus de chances de le faire que deux objets éloignés » (Tobler).</p></aside>
         </div>
     </section>
 <section class="rs-slide" >
@@ -14632,7 +14669,7 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
     </section>
 </div>
 </div>
-<script>window.RESPYSIVE_CONFIG = {"width": 1280, "height": 720, "margin": 0.04, "minScale": 0.2, "maxScale": 2.0, "transition": "slide", "overflow": "fit", "controls": true, "progress": true, "slideNumber": "c/t", "embedded": false};</script>
+<script>window.RESPYSIVE_CONFIG = {"width": 1280, "height": 720, "margin": 0.04, "minScale": 0.2, "maxScale": 2.0, "transition": "slide", "overflow": "fit", "controls": true, "progress": true, "slideNumber": "c/t", "embedded": false, "speakerLayout": "default"};</script>
 <script>
 /*!
  * respysive runtime — slide navigation, fragments, overflow fitting,
@@ -15235,27 +15272,85 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
     return html || '<p class="rs-sp-empty">No notes for this slide.</p>';
   }
 
+  var SPEAKER_LAYOUTS = ['default', 'notes'];
+
+  // Layout and notes text size of the speaker view, kept between sessions
+  function speakerPrefs() {
+    var p = {};
+    try { p = JSON.parse(localStorage.getItem('rs-speaker-prefs')) || {}; } catch (e) { /* no storage */ }
+    if (SPEAKER_LAYOUTS.indexOf(p.layout) < 0) p.layout = cfg.speakerLayout;
+    if (SPEAKER_LAYOUTS.indexOf(p.layout) < 0) p.layout = 'default';
+    p.zoom = Math.max(0.5, Math.min(3, +p.zoom || 1));
+    return p;
+  }
+
   function buildSpeaker() {
     root.classList.add('rs-speaker-mode');
     var ui = document.createElement('div');
     ui.className = 'rs-speaker';
+    ui.style.setProperty('--rs-sp-ratio', W + ' / ' + H);
     var src = baseUrl() + '?rs-preview';
     ui.innerHTML =
       '<div class="rs-sp-current"><iframe title="Current slide"></iframe></div>' +
-      '<div class="rs-sp-side">' +
+      '<div class="rs-sp-upnext">' +
       '  <div class="rs-sp-label">Next</div>' +
       '  <div class="rs-sp-next"><iframe title="Next slide"></iframe><div class="rs-sp-end">End of presentation</div></div>' +
-      '  <div class="rs-sp-info"><span class="rs-sp-timer" title="Click to reset">00:00:00</span>' +
-      '    <span class="rs-sp-clock"></span><span class="rs-sp-num"></span></div>' +
-      '  <div class="rs-sp-notes"></div>' +
-      '</div>';
+      '</div>' +
+      '<div class="rs-sp-info"><span class="rs-sp-timer" title="Click to reset">00:00:00</span>' +
+      '  <span class="rs-sp-clock"></span><span class="rs-sp-num"></span>' +
+      '  <span class="rs-sp-tools">' +
+      '    <button type="button" data-sp="layout" title="Switch layout (T)">&#9707;</button>' +
+      '    <button type="button" data-sp="smaller" title="Smaller notes (-)">A&minus;</button>' +
+      '    <button type="button" data-sp="larger" title="Larger notes (+)">A+</button>' +
+      '  </span></div>' +
+      '<div class="rs-sp-notes"></div>';
     document.body.appendChild(ui);
+
+    var prefs = speakerPrefs();
+    var applyPrefs = function () {
+      SPEAKER_LAYOUTS.forEach(function (l) { ui.classList.toggle('rs-sp-layout-' + l, l === prefs.layout); });
+      ui.style.setProperty('--rs-sp-zoom', prefs.zoom);
+      try { localStorage.setItem('rs-speaker-prefs', JSON.stringify(prefs)); } catch (e) { /* no storage */ }
+    };
+    var spCommands = {
+      layout: function () {
+        prefs.layout = SPEAKER_LAYOUTS[(SPEAKER_LAYOUTS.indexOf(prefs.layout) + 1) % SPEAKER_LAYOUTS.length];
+      },
+      smaller: function () { prefs.zoom = Math.max(0.5, Math.round((prefs.zoom - 0.1) * 10) / 10); },
+      larger: function () { prefs.zoom = Math.min(3, Math.round((prefs.zoom + 0.1) * 10) / 10); }
+    };
+    var spKeys = { t: 'layout', '-': 'smaller', '_': 'smaller', '+': 'larger', '=': 'larger' };
+    applyPrefs();
+    ui.querySelector('.rs-sp-tools').addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-sp]');
+      if (!b) return;
+      spCommands[b.dataset.sp]();
+      applyPrefs();
+      b.blur();  // keep the arrow and space keys for navigation
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      var cmd = spKeys[e.key.length === 1 ? e.key.toLowerCase() : ''];
+      if (!cmd) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      spCommands[cmd]();
+      applyPrefs();
+    });
 
     var cur = ui.querySelector('.rs-sp-current iframe');
     var nxt = ui.querySelector('.rs-sp-next iframe');
     var initial = readHash() || state;
+    initial = clampState(initial.h, initial.v, initial.f);
+    var initialNext = stepNext(initial);
     cur.src = src + hashOf(initial);
-    nxt.src = src + hashOf(stepNext(clampState(initial.h, initial.v, initial.f)) || initial);
+    nxt.src = src + hashOf(initialNext || initial);
+    var showInfo = function (s, n) {
+      ui.querySelector('.rs-sp-next').classList.toggle('rs-sp-done', !n);
+      ui.querySelector('.rs-sp-notes').innerHTML = notesOf(grid[s.h][s.v]);
+      ui.querySelector('.rs-sp-num').textContent = (+grid[s.h][s.v].dataset.rsIndex + 1) + ' / ' + flat.length;
+    };
+    showInfo(initial, initialNext);
 
     var start = Date.now();
     var timer = ui.querySelector('.rs-sp-timer');
@@ -15275,10 +15370,8 @@ svg.querySelectorAll('[data-tooltip]').forEach(function(el){
       if (e.source !== window.opener || !e.data || e.data.type !== 'rs-state') return;
       var s = e.data.state, n = e.data.next;
       post(cur, s);
-      ui.querySelector('.rs-sp-next').classList.toggle('rs-sp-done', !n);
       if (n) post(nxt, n);
-      ui.querySelector('.rs-sp-notes').innerHTML = notesOf(grid[s.h][s.v]);
-      ui.querySelector('.rs-sp-num').textContent = (+grid[s.h][s.v].dataset.rsIndex + 1) + ' / ' + e.data.total;
+      showInfo(s, n);
     });
     document.addEventListener('keydown', onKey);
     if (window.opener) window.opener.postMessage({ type: 'rs-speaker-ready' }, '*');

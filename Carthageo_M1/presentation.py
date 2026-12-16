@@ -194,6 +194,11 @@ def photo(nom, h="150px"):
             f'display:block;margin-bottom:10px;">')
 
 
+def role(txt, accent):
+    return (f'<div style="border-left:3px solid {accent};padding:2px 0 2px 9px;'
+            f'margin:0 0 8px;font-style:italic;line-height:1.3;">{txt}</div>')
+
+
 def vcard(icone, titre, desc, accent=None, d="50%", image=None, h="150px"):
     accent = accent or ROUGE
     return boite(
@@ -458,7 +463,11 @@ def page_titre(titre, sous_titre, auteurs):
     return s
 
 
-QUESTION = "Que peut apporter la géographie à un opérateur de santé publique comme l'EFS ?"
+QUESTION = ("Le don est bénévole et les donneurs sont inégalement répartis. Comment l'EFS "
+            "peut-il organiser sa collecte dans l'espace pour garantir l'autosuffisance ?")
+SOUS_QUESTIONS = ["Où donne-t-on et qui donne ?",
+                  "Les écarts tiennent-ils aux populations ou aux lieux ?",
+                  "Sur quoi l'EFS peut-il agir ?"]
 Q = ["Missions, produits sanguins, lieux de collecte",
      "Données, outils, architecture",
      "Indices de générosité par département et par hexagone",
@@ -652,28 +661,35 @@ s.add_title("Epidémiologie, santé publique, géographie de la santé",
             icon="fas fa-suitcase-medical", **title_stretch)
 s.add_content([
     rangee([
-        vcard("fa-solid fa-virus", "Epidémiologie", [
+        vcard("fa-solid fa-virus", "Epidémiologie", role(
+            "L'étude de la fréquence des problèmes de santé dans les populations et de "
+            "leurs facteurs.", ROUGE) + puces([
             "Fréquence des problèmes de santé dans une population (prévalence, incidence)",
             "Recherche de leurs facteurs, mesurée par un risque relatif ou un odds-ratio",
             "Cohorte, étude cas-témoins, essai randomisé",
             "Neutraliser les facteurs de confusion par l'ajustement",
             "Exemple : la chaleur est un facteur de malaise au don, 14 % de malaises en "
-            "plus au-delà de 31&nbsp;°C, à département et semaine égaux"],
+            "plus au-delà de 31&nbsp;°C, à département et semaine égaux"], ROUGE),
               ROUGE, d="46%"),
-        vcard("fa-solid fa-people-group", "Santé publique", [
+        vcard("fa-solid fa-people-group", "Santé publique", role(
+            "Les actions collectives qui protègent et améliorent la santé d'une "
+            "population.", ORANGE) + puces([
             "Prévention, dépistage et offre de soins à l'échelle d'une population",
             "Etendre un résultat d'échantillon à la population (inférence)",
             "Dépistage jugé sur sa sensibilité, sa spécificité et ses valeurs prédictives",
             "Exemple : la qualification biologique du don (VIH, hépatites)",
             "Evaluer l'effet d'une mesure sur la population",
             "Exemple : en vigilance orange, les mesures prises en collecte réduisent les "
-            "malaises de 12&nbsp;%"],
+            "malaises de 12&nbsp;%"], ORANGE),
               ORANGE, d="46%"),
-        vcard("fa-solid fa-map-location-dot", "Géographie de la santé", [
+        vcard("fa-solid fa-map-location-dot", "Géographie de la santé", role(
+            "L'étude de la répartition de la santé et des soins dans l'espace, en lien "
+            "avec les milieux et les sociétés.", BLEU) + puces([
             "Répartition de la santé, de l'offre et des besoins",
             "Accès aux soins",
             "Inégalités territoriales",
-            "Exemple : la générosité baisse quand le site de don s'éloigne"], BLEU, d="46%"),
+            "Exemple : la générosité baisse quand le site de don s'éloigne"], BLEU),
+              BLEU, d="46%"),
     ])
 ], columns=[12])
 s.add_notes(markdown(
@@ -741,14 +757,26 @@ def deroule(textes, taille="44%"):
 s = Slide()
 s.add_title("Problématique", icon="fas fa-route", **title_margin)
 s.add_content([
-    f'<div style="font-size:72%;color:{TITRE};font-weight:bold;margin:0 0 26px;'
+    f'<div style="font-size:60%;color:{TITRE};font-weight:bold;margin:0 0 12px;'
     f'line-height:1.25;text-align:left;">{QUESTION}</div>'
+    + f'<div style="display:flex;gap:28px;font-size:48%;color:{TEXTE};margin:0 0 18px;'
+    f'text-align:left;">'
+    + "".join(f'<div><b style="color:{TITRE};">{k + 1}.</b> {q}</div>'
+              for k, q in enumerate(SOUS_QUESTIONS))
+    + '</div>'
     + deroule(Q_PUCES, "46%")
 ], columns=[12])
 s.add_notes(markdown(
-    "L'EFS doit garantir l'autosuffisance en produits sanguins. La géographie intervient "
-    "à plusieurs niveaux : savoir où vivent les donneurs, où collecter, où ouvrir un site, "
-    "mesurer les inégalités de don entre territoires.\n\n"
+    "L'EFS doit garantir l'autosuffisance en produits sanguins. Le don est bénévole : "
+    "l'EFS ne choisit pas qui donne. Il agit seulement sur l'offre de collecte, c'est-à-dire "
+    "où et quand on peut donner.\n\n"
+    "Trois questions suivent. Où donne-t-on et qui donne : les indices de générosité. Les "
+    "écarts tiennent-ils aux populations ou aux lieux : c'est la distinction entre effet de "
+    "composition et effet de contexte. L'ajustement sur l'âge retire un effet de "
+    "composition ; la défaveur sociale et la distance au site relèvent du contexte. Sur "
+    "quoi l'EFS peut-il agir : il ne change pas les populations, seulement l'accès au don. "
+    "Ouvrir un site, c'est choisir entre le lieu où la collecte rapporte le plus et celui "
+    "où l'accès est le plus faible.\n\n"
     "La séance suit trois temps. D'abord le contexte : l'EFS et ses outils. Puis décrire "
     "les territoires : la générosité et la défaveur. Enfin expliquer et agir : "
     "l'épidémiologie, puis l'implantation des maisons du don. On reprend la même frise à "
@@ -793,11 +821,6 @@ s.add_notes(markdown(
 slides.append(s)
 
 # --- Les trois dons
-def role(txt, accent):
-    return (f'<div style="border-left:3px solid {accent};padding:2px 0 2px 9px;'
-            f'margin:0 0 8px;font-style:italic;line-height:1.3;">{txt}</div>')
-
-
 s = Slide()
 s.add_title("Les produits sanguins", icon="fas fa-vials", **title_margin)
 s.add_content([
